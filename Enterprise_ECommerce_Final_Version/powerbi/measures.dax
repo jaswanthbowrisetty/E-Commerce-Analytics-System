@@ -1,0 +1,62 @@
+// Home table: Sales
+Sales Revenue = SUM(Sales[Revenue])
+
+// Home table: Sales
+Orders = DISTINCTCOUNT(Sales[InvoiceNo])
+
+// Home table: Sales
+Purchasing Customers = DISTINCTCOUNT(Sales[CustomerID])
+
+// Home table: Sales
+Average Order Value = DIVIDE([Sales Revenue], [Orders])
+
+// Home table: Sales
+Units Sold = SUM(Sales[Quantity])
+
+// Home table: Sales
+Distinct Products = DISTINCTCOUNT(Sales[StockCode])
+
+// Home table: Sales
+Revenue Share = DIVIDE([Sales Revenue], CALCULATE([Sales Revenue], ALLSELECTED(Sales[Country])))
+
+// Home table: Customers
+Snapshot Customers = COUNTROWS(Customers)
+
+// Home table: Customers
+Repeat Customers = CALCULATE([Snapshot Customers], KEEPFILTERS(Customers[PurchaseStatus] = "Repeat"))
+
+// Home table: Customers
+Repeat Purchase Rate = DIVIDE([Repeat Customers], [Snapshot Customers])
+
+// Home table: Customers
+Inactive Customers = CALCULATE([Snapshot Customers], KEEPFILTERS(Customers[InactivityStatus] = "Inactive"))
+
+// Home table: Customers
+Inactivity Rate = DIVIDE([Inactive Customers], [Snapshot Customers])
+
+// Home table: Customers
+VIP Customers = CALCULATE([Snapshot Customers], KEEPFILTERS(Customers[Segment] = "VIP Customer"))
+
+// Home table: Customers
+Historical Customer Revenue = SUM(Customers[Monetary])
+
+// Home table: Customers
+Inactive Historical Revenue = CALCULATE([Historical Customer Revenue], KEEPFILTERS(Customers[InactivityStatus] = "Inactive"))
+
+// Home table: Customers
+Average Recency Days = AVERAGE(Customers[Recency])
+
+// Home table: Customers
+VIP Revenue = CALCULATE([Historical Customer Revenue], KEEPFILTERS(Customers[Segment] = "VIP Customer"))
+
+// Home table: Cohorts
+Retention Rate = IF(HASONEVALUE(Cohorts[MonthIndex]), DIVIDE(SUM(Cohorts[ReturningCustomers]), SUM(Cohorts[CohortSize])))
+
+// Home table: Cohorts
+Returning Customers = IF(HASONEVALUE(Cohorts[MonthIndex]), SUM(Cohorts[ReturningCustomers]))
+
+// Home table: Cohorts
+Acquired Customers = CALCULATE(SUM(Cohorts[CohortSize]), Cohorts[MonthIndex] = 0)
+
+// Home table: Cohorts
+Month 1 Retention = CALCULATE([Retention Rate], Cohorts[MonthIndex] = 1)

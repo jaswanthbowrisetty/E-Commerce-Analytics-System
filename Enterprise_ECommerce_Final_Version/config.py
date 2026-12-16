@@ -1,0 +1,5 @@
+DATA_PATH = "data/OnlineRetail.csv"
+
+ENCODING = "ISO-8859-1"
+
+INACTIVITY_DAYS = 90

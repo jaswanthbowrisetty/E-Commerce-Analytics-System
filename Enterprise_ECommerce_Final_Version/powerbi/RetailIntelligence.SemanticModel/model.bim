@@ -1,0 +1,467 @@
+{
+  "name": "RetailIntelligence",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "name": "InvoiceNo",
+            "dataType": "string",
+            "sourceColumn": "InvoiceNo",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StockCode",
+            "dataType": "string",
+            "sourceColumn": "StockCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Description",
+            "dataType": "string",
+            "sourceColumn": "Description",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "sourceColumn": "Quantity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "UnitPrice",
+            "dataType": "double",
+            "sourceColumn": "UnitPrice",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "Country",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Hour",
+            "dataType": "int64",
+            "sourceColumn": "Hour",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Revenue",
+            "dataType": "double",
+            "sourceColumn": "Revenue",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:/RetailBI/powerbi/data/Sales.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"InvoiceNo\", type text}, {\"StockCode\", type text}, {\"Description\", type text}, {\"Quantity\", Int64.Type}, {\"UnitPrice\", type number}, {\"CustomerID\", type text}, {\"Country\", type text}, {\"Date\", type date}, {\"Hour\", Int64.Type}, {\"Revenue\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Sales Revenue",
+            "expression": "SUM(Sales[Revenue])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Orders",
+            "expression": "DISTINCTCOUNT(Sales[InvoiceNo])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Purchasing Customers",
+            "expression": "DISTINCTCOUNT(Sales[CustomerID])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average Order Value",
+            "expression": "DIVIDE([Sales Revenue], [Orders])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Units Sold",
+            "expression": "SUM(Sales[Quantity])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Distinct Products",
+            "expression": "DISTINCTCOUNT(Sales[StockCode])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Revenue Share",
+            "expression": "DIVIDE([Sales Revenue], CALCULATE([Sales Revenue], ALLSELECTED(Sales[Country])))",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "Customers",
+        "columns": [
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Recency",
+            "dataType": "int64",
+            "sourceColumn": "Recency",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Frequency",
+            "dataType": "int64",
+            "sourceColumn": "Frequency",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Monetary",
+            "dataType": "double",
+            "sourceColumn": "Monetary",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RScore",
+            "dataType": "int64",
+            "sourceColumn": "RScore",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FScore",
+            "dataType": "int64",
+            "sourceColumn": "FScore",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MScore",
+            "dataType": "int64",
+            "sourceColumn": "MScore",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RFMScore",
+            "dataType": "string",
+            "sourceColumn": "RFMScore",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Segment",
+            "dataType": "string",
+            "sourceColumn": "Segment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FirstPurchase",
+            "dataType": "dateTime",
+            "sourceColumn": "FirstPurchase",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "LastPurchase",
+            "dataType": "dateTime",
+            "sourceColumn": "LastPurchase",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "InactivityStatus",
+            "dataType": "string",
+            "sourceColumn": "InactivityStatus",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PurchaseStatus",
+            "dataType": "string",
+            "sourceColumn": "PurchaseStatus",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SnapshotDate",
+            "dataType": "dateTime",
+            "sourceColumn": "SnapshotDate",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "InactivityThresholdDays",
+            "dataType": "int64",
+            "sourceColumn": "InactivityThresholdDays",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DaysSinceLastPurchase",
+            "dataType": "int64",
+            "sourceColumn": "DaysSinceLastPurchase",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:/RetailBI/powerbi/data/Customers.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", type text}, {\"Recency\", Int64.Type}, {\"Frequency\", Int64.Type}, {\"Monetary\", type number}, {\"RScore\", Int64.Type}, {\"FScore\", Int64.Type}, {\"MScore\", Int64.Type}, {\"RFMScore\", type text}, {\"Segment\", type text}, {\"FirstPurchase\", type date}, {\"LastPurchase\", type date}, {\"InactivityStatus\", type text}, {\"PurchaseStatus\", type text}, {\"SnapshotDate\", type date}, {\"InactivityThresholdDays\", Int64.Type}, {\"DaysSinceLastPurchase\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Snapshot Customers",
+            "expression": "COUNTROWS(Customers)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Repeat Customers",
+            "expression": "CALCULATE([Snapshot Customers], KEEPFILTERS(Customers[PurchaseStatus] = \"Repeat\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Repeat Purchase Rate",
+            "expression": "DIVIDE([Repeat Customers], [Snapshot Customers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Inactive Customers",
+            "expression": "CALCULATE([Snapshot Customers], KEEPFILTERS(Customers[InactivityStatus] = \"Inactive\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Inactivity Rate",
+            "expression": "DIVIDE([Inactive Customers], [Snapshot Customers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "VIP Customers",
+            "expression": "CALCULATE([Snapshot Customers], KEEPFILTERS(Customers[Segment] = \"VIP Customer\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Historical Customer Revenue",
+            "expression": "SUM(Customers[Monetary])",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Inactive Historical Revenue",
+            "expression": "CALCULATE([Historical Customer Revenue], KEEPFILTERS(Customers[InactivityStatus] = \"Inactive\"))",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Average Recency Days",
+            "expression": "AVERAGE(Customers[Recency])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "VIP Revenue",
+            "expression": "CALCULATE([Historical Customer Revenue], KEEPFILTERS(Customers[Segment] = \"VIP Customer\"))",
+            "formatString": "#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "Calendar",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "sourceColumn": "Year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthNumber",
+            "dataType": "int64",
+            "sourceColumn": "MonthNumber",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Weekday",
+            "dataType": "string",
+            "sourceColumn": "Weekday",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:/RetailBI/powerbi/data/Calendar.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"Date\", type date}, {\"Year\", Int64.Type}, {\"MonthNumber\", Int64.Type}, {\"Month\", type text}, {\"Weekday\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Cohorts",
+        "columns": [
+          {
+            "name": "CohortMonth",
+            "dataType": "string",
+            "sourceColumn": "CohortMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PurchaseMonth",
+            "dataType": "string",
+            "sourceColumn": "PurchaseMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthIndex",
+            "dataType": "int64",
+            "sourceColumn": "MonthIndex",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CohortSize",
+            "dataType": "int64",
+            "sourceColumn": "CohortSize",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReturningCustomers",
+            "dataType": "int64",
+            "sourceColumn": "ReturningCustomers",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RetentionRate",
+            "dataType": "double",
+            "sourceColumn": "RetentionRate",
+            "summarizeBy": "none",
+            "formatString": "0.00%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Cohorts",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:/RetailBI/powerbi/data/Cohorts.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CohortMonth\", type text}, {\"PurchaseMonth\", type text}, {\"MonthIndex\", Int64.Type}, {\"CohortSize\", Int64.Type}, {\"ReturningCustomers\", Int64.Type}, {\"RetentionRate\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Retention Rate",
+            "expression": "IF(HASONEVALUE(Cohorts[MonthIndex]), DIVIDE(SUM(Cohorts[ReturningCustomers]), SUM(Cohorts[CohortSize])))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Returning Customers",
+            "expression": "IF(HASONEVALUE(Cohorts[MonthIndex]), SUM(Cohorts[ReturningCustomers]))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Acquired Customers",
+            "expression": "CALCULATE(SUM(Cohorts[CohortSize]), Cohorts[MonthIndex] = 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Month 1 Retention",
+            "expression": "CALCULATE([Retention Rate], Cohorts[MonthIndex] = 1)",
+            "formatString": "0.00%"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_Calendar",
+        "fromTable": "Sales",
+        "fromColumn": "Date",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "Sales_Customers",
+        "fromTable": "Sales",
+        "fromColumn": "CustomerID",
+        "toTable": "Customers",
+        "toColumn": "CustomerID",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Sales\", \"Customers\", \"Calendar\", \"Cohorts\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}
